@@ -101,8 +101,8 @@
         <tr><td data-t="videos"></td><td class="v" id="freeVideos"></td><td class="v plus" id="plusVideos"></td><td class="v plus max" id="maxVideos" hidden></td></tr>
         <tr><td data-t="upDaily"></td><td class="v" id="freeDaily"></td><td class="v plus" id="proDaily"></td><td class="v plus max" data-t="unlimited" hidden></td></tr>
         <tr><td data-t="upMonthly"></td><td class="v" id="freeMonthly"></td><td class="v plus" id="proMonthly"></td><td class="v plus max" data-t="unlimited" hidden></td></tr>
-        <tr><td data-t="photoSize"></td><td class="v">10MB</td><td class="v plus">20MB</td><td class="v plus max" hidden>20MB</td></tr>
-        <tr><td data-t="videoSize"></td><td class="v">100MB</td><td class="v plus">300MB</td><td class="v plus max" hidden>300MB</td></tr>
+        <tr><td data-t="photoSize"></td><td class="v">10MB</td><td class="v plus">15MB</td><td class="v plus max" hidden>20MB</td></tr>
+        <tr><td data-t="videoSize"></td><td class="v">100MB</td><td class="v plus">200MB</td><td class="v plus max" hidden>300MB</td></tr>
         <tr><td data-t="both"></td><td class="v">—</td><td class="v plus">✓</td><td class="v plus max" hidden>✓</td></tr>
       </tbody>
     </table>
@@ -123,7 +123,7 @@
 
   <script>
     // 앱 RecordRules와 같은 한도. 혜택을 바꾸면 앱·서버(records 트리거)·이 표를 함께 바꾼다.
-    const LIMITS = { freePhotos: 3, plusPhotos: 30, freeVideos: 1, plusVideos: 5, maxPhotos: 500, maxVideos: 50, proDayPhotos: 30, proDayVideos: 5, proMonthPhotos: 300, proMonthVideos: 50, dayPhotos: 3, dayVideos: 1, monthPhotos: 30, monthVideos: 10 };
+    const LIMITS = { freePhotos: 3, plusPhotos: 30, freeVideos: 1, plusVideos: 5, maxPhotos: 100, maxVideos: 10, proDayPhotos: 30, proDayVideos: 5, proMonthPhotos: 300, proMonthVideos: 50, dayPhotos: 3, dayVideos: 1, monthPhotos: 30, monthVideos: 10 };
     const PRODUCTS = ["dearlove.membership.yearly", "dearlove.membership.monthly"];
     const MAX_PRODUCTS = ["dearlove.max.yearly", "dearlove.max.monthly"];
 
@@ -268,14 +268,16 @@
       const sellMax = !!state.tiers && state.products.some((p) => MAX_PRODUCTS.includes(p.id));
       // 비교표는 브라우저와 새 앱에서 늘 보이고, 가입 버튼은 팔 수 있을 때만. 옛 앱에는 둘 다 안 보인다.
       const showMax = !inApp || !!state.tiers;
-      const upgrade = member && sellMax && state.canUpgrade;
+      // 결제 없이 PRO를 받은 사람은 PRO를 다시 사지 않게 MAX만 보인다.
+      const granted = !member && state.plan?.code === "pro";
+      const upgrade = sellMax && (granted || (member && state.canUpgrade));
       document.querySelectorAll(".max").forEach((el) => { el.hidden = !showMax; });
       $("proHead").textContent = showMax ? "PRO" : t.membership;
       const ids = upgrade ? MAX_PRODUCTS : sellMax ? [...MAX_PRODUCTS, ...PRODUCTS] : PRODUCTS;
       const offered = (id) => state.products.some((p) => p.id === id);
       if (!ids.includes(selected) || !offered(selected)) selected = ids.find(offered) ?? ids[0];
       // 가입 중이면 가입 영역 대신 구독 관리(내가 가입했을 때만, 상대 것은 상대 기기에서 관리).
-      $("buy").hidden = (member && !upgrade) || state.plan?.code === "max" || !inApp;
+      $("buy").hidden = ((member || granted) && !upgrade) || state.plan?.code === "max" || !inApp;
       $("manage").hidden = !(member && state.mine && inApp);
       $("restore").hidden = member || !inApp;
       $("outside").hidden = inApp;
