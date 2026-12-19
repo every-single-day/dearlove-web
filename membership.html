@@ -50,7 +50,6 @@
     th, td { word-break: keep-all; }
     @media (max-width: 480px) { table { font-size: 13px; } }
     td.plus { font-weight: 700; color: var(--honey); }
-    .soon { color: var(--ink3); font-size: 14px; margin: 8px 0 0; padding-left: 18px; }
     .plans { display: grid; gap: 8px; }
     .plan {
       display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: inherit;
@@ -107,8 +106,6 @@
         <tr><td data-t="both"></td><td class="v">—</td><td class="v plus">✓</td><td class="v plus max" hidden>✓</td></tr>
       </tbody>
     </table>
-    <p class="fine" style="margin-top:12px" data-t="soonTitle"></p>
-    <ul class="soon" id="soon"></ul>
   </section>
 
   <div id="buy">
@@ -137,8 +134,7 @@
         title: "디어러브 멤버십", lead: "한 사람이 가입하면 커플 우표첩의 두 사람이 함께 써요.",
         active: "멤버십 가입 중", benefits: "멤버십 혜택", free: "무료", membership: "멤버십",
         photos: "추억 하나의 사진", videos: "추억 하나의 동영상", both: "커플 두 사람 모두",
-        photoN: "{n}장", videoN: "{n}개", soonTitle: "준비 중인 혜택 (가입하면 나오는 대로 받아요)",
-        soon: ["원본 화질 보관", "추억을 책(PDF)으로 내보내기", "우표 테마"],
+        photoN: "{n}장", videoN: "{n}개",
         choose: "기간 고르기", yearly: "1년", monthly: "1개월", best: "추천", perYear: "/ 년", perMonth: "/ 월",
         join: "멤버십 가입하기", upgrade: "MAX로 업그레이드", joining: "가입하는 중…", manage: "구독 관리", restore: "구매 복원",
         outside: "멤버십은 DearLove 앱의 설정 > 멤버십에서 가입할 수 있어요.",
@@ -155,8 +151,7 @@
         title: "DearLove Membership", lead: "One person joins, and both of you in your couple stamp book get it.",
         active: "Membership active", benefits: "What you get", free: "Free", membership: "Membership",
         photos: "Photos per memory", videos: "Videos per memory", both: "Both of you as a couple",
-        photoN: "{n}", videoN: "{n}", soonTitle: "Coming soon (members get them as they arrive)",
-        soon: ["Original-quality storage", "Export memories as a book (PDF)", "Stamp themes"],
+        photoN: "{n}", videoN: "{n}",
         choose: "Choose a plan", yearly: "1 year", monthly: "1 month", best: "Best value", perYear: "/ year", perMonth: "/ month",
         join: "Join Membership", upgrade: "Upgrade to MAX", joining: "Joining…", manage: "Manage subscription", restore: "Restore purchases",
         outside: "You can join Membership in the DearLove app under Settings > Membership.",
@@ -173,8 +168,7 @@
         title: "DearLove メンバーシップ", lead: "ひとりが加入すると、カップルの切手帳のふたりが一緒に使えます。",
         active: "メンバーシップ加入中", benefits: "メンバーシップの特典", free: "無料", membership: "メンバーシップ",
         photos: "思い出ひとつの写真", videos: "思い出ひとつの動画", both: "カップルのふたりとも",
-        photoN: "{n}枚", videoN: "{n}本", soonTitle: "準備中の特典（加入中なら順次使えます）",
-        soon: ["元の画質で保存", "思い出を本（PDF）に書き出す", "切手のテーマ"],
+        photoN: "{n}枚", videoN: "{n}本",
         choose: "期間を選ぶ", yearly: "1年", monthly: "1か月", best: "おすすめ", perYear: "/ 年", perMonth: "/ 月",
         join: "メンバーシップに加入", upgrade: "MAXにアップグレード", joining: "加入中…", manage: "サブスクリプションの管理", restore: "購入を復元",
         outside: "メンバーシップは DearLove アプリの 設定 > メンバーシップ から加入できます。",
@@ -191,8 +185,7 @@
         title: "DearLove 会员", lead: "一个人开通，情侣集邮册里的两个人都能用。",
         active: "会员已开通", benefits: "会员权益", free: "免费", membership: "会员",
         photos: "每条回忆的照片", videos: "每条回忆的视频", both: "情侣两人共享",
-        photoN: "{n} 张", videoN: "{n} 个", soonTitle: "即将推出（会员上线后即可使用）",
-        soon: ["原图画质保存", "把回忆导出成书（PDF）", "邮票主题"],
+        photoN: "{n} 张", videoN: "{n} 个",
         choose: "选择期限", yearly: "1 年", monthly: "1 个月", best: "推荐", perYear: "/ 年", perMonth: "/ 月",
         join: "开通会员", upgrade: "升级到 MAX", joining: "正在开通…", manage: "管理订阅", restore: "恢复购买",
         outside: "可在 DearLove 应用的 设置 > 会员 中开通。",
@@ -239,7 +232,6 @@
     $("proMonthly").textContent = fill(t.pv, { p: LIMITS.proMonthPhotos, v: LIMITS.proMonthVideos }).replace(" · ", "\n");
     $("freeDaily").textContent = fill(t.pv, { p: LIMITS.dayPhotos, v: LIMITS.dayVideos }).replace(" · ", "\n");
     $("freeMonthly").textContent = fill(t.pv, { p: LIMITS.monthPhotos, v: LIMITS.monthVideos }).replace(" · ", "\n");
-    t.soon.forEach((s) => { const li = document.createElement("li"); li.textContent = s; $("soon").appendChild(li); });
     $("fine").innerHTML = "";
     $("fine").append(fill(t.fine, { store }), document.createElement("br"));
     for (const [href, key] of [["terms", "terms"], ["privacy", "privacy"]]) {
