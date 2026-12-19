@@ -37,12 +37,7 @@
     h2 { font-size: 15px; line-height: 22px; margin: 24px 0 8px; color: var(--ink2); }
     p { margin: 0; }
     .lead { color: var(--ink2); font-size: 15px; }
-    .stamp {
-      width: 64px; height: 64px; border-radius: 16px; background: var(--brand); display: grid; place-items: center;
-      font-size: 30px; margin-top: 8px;
-      -webkit-mask: radial-gradient(circle 3.5px at 50% 0, #0000 98%, #000) 0 0/14px 51% repeat-x,
-                    radial-gradient(circle 3.5px at 50% 100%, #0000 98%, #000) 0 100%/14px 51% repeat-x;
-    }
+    .stamp { display: block; width: 72px; height: 72px; border-radius: 16px; margin-top: 8px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
     .status { background: var(--brand-subtle); border-color: var(--brand-border); margin-top: 16px; }
     .status b { color: var(--on-brand); }
@@ -89,7 +84,7 @@
   </style>
 </head>
 <body>
-  <div class="stamp" aria-hidden="true">💌</div>
+  <img class="stamp" src="app-icon.png" alt="">
   <h1 data-t="title"></h1>
   <p class="lead" data-t="lead"></p>
 
@@ -215,7 +210,8 @@
     const lang = T[params.get("lang")] ? params.get("lang") : "ko";
     const t = T[lang];
     const platform = params.get("platform") === "ios" ? "ios" : "android";
-    const store = platform === "ios" ? "App Store" : "Google Play";
+    // 브라우저로 열면(platform 없음) 두 스토어를 함께 적는다.
+    const store = !params.has("platform") ? "App Store·Google Play" : platform === "ios" ? "App Store" : "Google Play";
     if (params.get("theme") === "dark" || (!params.get("theme") && matchMedia("(prefers-color-scheme: dark)").matches)) {
       document.documentElement.classList.add("dark");
     }
