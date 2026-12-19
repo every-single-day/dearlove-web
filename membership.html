@@ -51,7 +51,9 @@
     th, td { padding: 10px 4px; text-align: left; border-bottom: 1px solid var(--line); }
     tr:last-child td { border-bottom: 0; }
     th { font-size: 12px; color: var(--ink3); font-weight: 500; }
-    td.v { text-align: right; white-space: nowrap; }
+    th.v, td.v { text-align: center; white-space: pre-line; }
+    th, td { word-break: keep-all; }
+    @media (max-width: 480px) { table { font-size: 13px; } }
     td.plus { font-weight: 700; color: var(--honey); }
     .soon { color: var(--ink3); font-size: 14px; margin: 8px 0 0; padding-left: 18px; }
     .plans { display: grid; gap: 8px; }
@@ -99,14 +101,15 @@
   <h2 data-t="benefits"></h2>
   <section class="card">
     <table>
-      <thead><tr><th></th><th class="v" data-t="free"></th><th class="v" data-t="membership"></th></tr></thead>
+      <thead><tr><th></th><th class="v" data-t="free"></th><th class="v" id="proHead" data-t="membership"></th><th class="v max" hidden>MAX</th></tr></thead>
       <tbody>
-        <tr><td data-t="photos"></td><td class="v" id="freePhotos"></td><td class="v plus" id="plusPhotos"></td></tr>
-        <tr><td data-t="videos"></td><td class="v" id="freeVideos"></td><td class="v plus" id="plusVideos"></td></tr>
-        <tr><td data-t="upDaily"></td><td class="v" id="freeDaily"></td><td class="v plus" data-t="unlimited"></td></tr>
-        <tr><td data-t="upMonthly"></td><td class="v" id="freeMonthly"></td><td class="v plus" data-t="unlimited"></td></tr>
-        <tr><td data-t="videoSize"></td><td class="v">100MB</td><td class="v plus">300MB</td></tr>
-        <tr><td data-t="both"></td><td class="v">—</td><td class="v plus">✓</td></tr>
+        <tr><td data-t="photos"></td><td class="v" id="freePhotos"></td><td class="v plus" id="plusPhotos"></td><td class="v plus max" id="maxPhotos" hidden></td></tr>
+        <tr><td data-t="videos"></td><td class="v" id="freeVideos"></td><td class="v plus" id="plusVideos"></td><td class="v plus max" id="maxVideos" hidden></td></tr>
+        <tr><td data-t="upDaily"></td><td class="v" id="freeDaily"></td><td class="v plus" id="proDaily"></td><td class="v plus max" data-t="unlimited" hidden></td></tr>
+        <tr><td data-t="upMonthly"></td><td class="v" id="freeMonthly"></td><td class="v plus" id="proMonthly"></td><td class="v plus max" data-t="unlimited" hidden></td></tr>
+        <tr><td data-t="photoSize"></td><td class="v">10MB</td><td class="v plus">20MB</td><td class="v plus max" hidden>20MB</td></tr>
+        <tr><td data-t="videoSize"></td><td class="v">100MB</td><td class="v plus">300MB</td><td class="v plus max" hidden>300MB</td></tr>
+        <tr><td data-t="both"></td><td class="v">—</td><td class="v plus">✓</td><td class="v plus max" hidden>✓</td></tr>
       </tbody>
     </table>
     <p class="fine" style="margin-top:12px" data-t="soonTitle"></p>
@@ -128,20 +131,21 @@
 
   <script>
     // 앱 RecordRules와 같은 한도. 혜택을 바꾸면 앱·서버(records 트리거)·이 표를 함께 바꾼다.
-    const LIMITS = { freePhotos: 3, plusPhotos: 30, freeVideos: 1, plusVideos: 5, dayPhotos: 3, dayVideos: 1, monthPhotos: 30, monthVideos: 10 };
+    const LIMITS = { freePhotos: 3, plusPhotos: 30, freeVideos: 1, plusVideos: 5, maxPhotos: 500, maxVideos: 50, proDayPhotos: 30, proDayVideos: 5, proMonthPhotos: 300, proMonthVideos: 50, dayPhotos: 3, dayVideos: 1, monthPhotos: 30, monthVideos: 10 };
     const PRODUCTS = ["dearlove.membership.yearly", "dearlove.membership.monthly"];
+    const MAX_PRODUCTS = ["dearlove.max.yearly", "dearlove.max.monthly"];
 
     // 용어는 앱 docs/glossary.md를 따른다(멤버십, 우표첩, 추억, 가입 중).
     const T = {
       ko: {
-        upDaily: "하루 올리기", upMonthly: "한 달 올리기", videoSize: "동영상 파일 크기", unlimited: "제한 없음", pv: "사진 {p} · 동영상 {v}",
+        upDaily: "하루 올리기", upMonthly: "한 달 올리기", photoSize: "사진 파일 크기", videoSize: "동영상 파일 크기", unlimited: "제한 없음", pv: "사진 {p} · 동영상 {v}",
         title: "디어러브 멤버십", lead: "한 사람이 가입하면 커플 우표첩의 두 사람이 함께 써요.",
         active: "멤버십 가입 중", benefits: "멤버십 혜택", free: "무료", membership: "멤버십",
         photos: "추억 하나의 사진", videos: "추억 하나의 동영상", both: "커플 두 사람 모두",
         photoN: "{n}장", videoN: "{n}개", soonTitle: "준비 중인 혜택 (가입하면 나오는 대로 받아요)",
         soon: ["원본 화질 보관", "추억을 책(PDF)으로 내보내기", "우표 테마"],
         choose: "기간 고르기", yearly: "1년", monthly: "1개월", best: "추천", perYear: "/ 년", perMonth: "/ 월",
-        join: "멤버십 가입하기", joining: "가입하는 중…", manage: "구독 관리", restore: "구매 복원",
+        join: "멤버십 가입하기", upgrade: "MAX로 업그레이드", joining: "가입하는 중…", manage: "구독 관리", restore: "구매 복원",
         outside: "멤버십은 DearLove 앱의 설정 > 멤버십에서 가입할 수 있어요.",
         noStore: "스토어에 연결하지 못했어요. 잠시 뒤 다시 열어 주세요.",
         until: "{date}까지", renews: "{date}에 자동으로 갱신돼요.", ends: "{date}에 끝나요(갱신 안 함).",
@@ -152,14 +156,14 @@
         terms: "이용약관", privacy: "개인정보처리방침",
       },
       en: {
-        upDaily: "Uploads per day", upMonthly: "Uploads per month", videoSize: "Video file size", unlimited: "No limit", pv: "Photos {p} · Videos {v}",
+        upDaily: "Uploads per day", upMonthly: "Uploads per month", photoSize: "Photo file size", videoSize: "Video file size", unlimited: "No limit", pv: "Photos {p} · Videos {v}",
         title: "DearLove Membership", lead: "One person joins, and both of you in your couple stamp book get it.",
         active: "Membership active", benefits: "What you get", free: "Free", membership: "Membership",
         photos: "Photos per memory", videos: "Videos per memory", both: "Both of you as a couple",
         photoN: "{n}", videoN: "{n}", soonTitle: "Coming soon (members get them as they arrive)",
         soon: ["Original-quality storage", "Export memories as a book (PDF)", "Stamp themes"],
         choose: "Choose a plan", yearly: "1 year", monthly: "1 month", best: "Best value", perYear: "/ year", perMonth: "/ month",
-        join: "Join Membership", joining: "Joining…", manage: "Manage subscription", restore: "Restore purchases",
+        join: "Join Membership", upgrade: "Upgrade to MAX", joining: "Joining…", manage: "Manage subscription", restore: "Restore purchases",
         outside: "You can join Membership in the DearLove app under Settings > Membership.",
         noStore: "Couldn’t reach the store. Please open this page again in a moment.",
         until: "Until {date}", renews: "Renews automatically on {date}.", ends: "Ends on {date} (won’t renew).",
@@ -170,14 +174,14 @@
         terms: "Terms of Use", privacy: "Privacy Policy",
       },
       ja: {
-        upDaily: "1日のアップロード", upMonthly: "1か月のアップロード", videoSize: "動画のファイルサイズ", unlimited: "上限なし", pv: "写真{p} · 動画{v}",
+        upDaily: "1日のアップロード", upMonthly: "1か月のアップロード", photoSize: "写真のファイルサイズ", videoSize: "動画のファイルサイズ", unlimited: "上限なし", pv: "写真{p} · 動画{v}",
         title: "DearLove メンバーシップ", lead: "ひとりが加入すると、カップルの切手帳のふたりが一緒に使えます。",
         active: "メンバーシップ加入中", benefits: "メンバーシップの特典", free: "無料", membership: "メンバーシップ",
         photos: "思い出ひとつの写真", videos: "思い出ひとつの動画", both: "カップルのふたりとも",
         photoN: "{n}枚", videoN: "{n}本", soonTitle: "準備中の特典（加入中なら順次使えます）",
         soon: ["元の画質で保存", "思い出を本（PDF）に書き出す", "切手のテーマ"],
         choose: "期間を選ぶ", yearly: "1年", monthly: "1か月", best: "おすすめ", perYear: "/ 年", perMonth: "/ 月",
-        join: "メンバーシップに加入", joining: "加入中…", manage: "サブスクリプションの管理", restore: "購入を復元",
+        join: "メンバーシップに加入", upgrade: "MAXにアップグレード", joining: "加入中…", manage: "サブスクリプションの管理", restore: "購入を復元",
         outside: "メンバーシップは DearLove アプリの 設定 > メンバーシップ から加入できます。",
         noStore: "ストアに接続できませんでした。しばらくしてからもう一度開いてください。",
         until: "{date}まで", renews: "{date}に自動更新されます。", ends: "{date}に終了します（更新しない）。",
@@ -188,14 +192,14 @@
         terms: "利用規約", privacy: "プライバシーポリシー",
       },
       "zh-CN": {
-        upDaily: "每天上传", upMonthly: "每月上传", videoSize: "视频文件大小", unlimited: "不限", pv: "照片 {p} · 视频 {v}",
+        upDaily: "每天上传", upMonthly: "每月上传", photoSize: "照片文件大小", videoSize: "视频文件大小", unlimited: "不限", pv: "照片 {p} · 视频 {v}",
         title: "DearLove 会员", lead: "一个人开通，情侣集邮册里的两个人都能用。",
         active: "会员已开通", benefits: "会员权益", free: "免费", membership: "会员",
         photos: "每条回忆的照片", videos: "每条回忆的视频", both: "情侣两人共享",
         photoN: "{n} 张", videoN: "{n} 个", soonTitle: "即将推出（会员上线后即可使用）",
         soon: ["原图画质保存", "把回忆导出成书（PDF）", "邮票主题"],
         choose: "选择期限", yearly: "1 年", monthly: "1 个月", best: "推荐", perYear: "/ 年", perMonth: "/ 月",
-        join: "开通会员", joining: "正在开通…", manage: "管理订阅", restore: "恢复购买",
+        join: "开通会员", upgrade: "升级到 MAX", joining: "正在开通…", manage: "管理订阅", restore: "恢复购买",
         outside: "可在 DearLove 应用的 设置 > 会员 中开通。",
         noStore: "无法连接商店。请稍后再打开此页面。",
         until: "有效期至 {date}", renews: "将于 {date} 自动续订。", ends: "将于 {date} 结束（不再续订）。",
@@ -233,8 +237,12 @@
     $("plusPhotos").textContent = fill(t.photoN, { n: LIMITS.plusPhotos });
     $("freeVideos").textContent = fill(t.videoN, { n: LIMITS.freeVideos });
     $("plusVideos").textContent = fill(t.videoN, { n: LIMITS.plusVideos });
-    $("freeDaily").textContent = fill(t.pv, { p: LIMITS.dayPhotos, v: LIMITS.dayVideos });
-    $("freeMonthly").textContent = fill(t.pv, { p: LIMITS.monthPhotos, v: LIMITS.monthVideos });
+    $("maxPhotos").textContent = fill(t.photoN, { n: LIMITS.maxPhotos });
+    $("maxVideos").textContent = fill(t.videoN, { n: LIMITS.maxVideos });
+    $("proDaily").textContent = fill(t.pv, { p: LIMITS.proDayPhotos, v: LIMITS.proDayVideos }).replace(" · ", "\n");
+    $("proMonthly").textContent = fill(t.pv, { p: LIMITS.proMonthPhotos, v: LIMITS.proMonthVideos }).replace(" · ", "\n");
+    $("freeDaily").textContent = fill(t.pv, { p: LIMITS.dayPhotos, v: LIMITS.dayVideos }).replace(" · ", "\n");
+    $("freeMonthly").textContent = fill(t.pv, { p: LIMITS.monthPhotos, v: LIMITS.monthVideos }).replace(" · ", "\n");
     t.soon.forEach((s) => { const li = document.createElement("li"); li.textContent = s; $("soon").appendChild(li); });
     $("fine").innerHTML = "";
     $("fine").append(fill(t.fine, { store }), document.createElement("br"));
@@ -268,15 +276,23 @@
         const line = state.willRenew ? fill(t.renews, { date }) : fill(t.ends, { date });
         $("statusLine").textContent = state.mine ? line : `${t.byPartner} ${fill(t.until, { date })}`;
       }
+      // max는 새 앱(tiers)에서, 스토어에 상품이 등록됐을 때만 보인다.
+      const showMax = !!state.tiers && state.products.some((p) => MAX_PRODUCTS.includes(p.id));
+      const upgrade = member && showMax && state.canUpgrade;
+      document.querySelectorAll(".max").forEach((el) => { el.hidden = !showMax; });
+      $("proHead").textContent = showMax ? "PRO" : t.membership;
+      const ids = upgrade ? MAX_PRODUCTS : showMax ? [...MAX_PRODUCTS, ...PRODUCTS] : PRODUCTS;
+      const offered = (id) => state.products.some((p) => p.id === id);
+      if (!ids.includes(selected) || !offered(selected)) selected = ids.find(offered) ?? ids[0];
       // 가입 중이면 가입 영역 대신 구독 관리(내가 가입했을 때만, 상대 것은 상대 기기에서 관리).
-      $("buy").hidden = member || !inApp;
+      $("buy").hidden = (member && !upgrade) || state.plan?.code === "max" || !inApp;
       $("manage").hidden = !(member && state.mine && inApp);
       $("restore").hidden = member || !inApp;
       $("outside").hidden = inApp;
 
       const plans = $("plans");
       plans.innerHTML = "";
-      for (const id of PRODUCTS) {
+      for (const id of ids) {
         const product = state.products.find((p) => p.id === id);
         const yearly = id.endsWith("yearly");
         const btn = document.createElement("button");
@@ -284,7 +300,8 @@
         btn.setAttribute("aria-checked", String(selected === id));
         btn.disabled = !product;
         btn.innerHTML = `<span class="dot"></span><span class="name"></span><span class="price"></span>`;
-        btn.querySelector(".name").textContent = yearly ? t.yearly : t.monthly;
+        const tier = showMax ? (MAX_PRODUCTS.includes(id) ? "MAX · " : "PRO · ") : "";
+        btn.querySelector(".name").textContent = tier + (yearly ? t.yearly : t.monthly);
         if (yearly) { const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = t.best; btn.querySelector(".name").append(tag); }
         btn.querySelector(".price").textContent = product ? `${product.price} ${yearly ? t.perYear : t.perMonth}` : "—";
         btn.onclick = () => { selected = id; render(); };
@@ -292,7 +309,7 @@
       }
       const available = state.canPurchase && state.products.some((p) => p.id === selected);
       $("purchase").disabled = !available || state.busy;
-      $("purchase").textContent = state.busy ? t.joining : t.join;
+      $("purchase").textContent = state.busy ? t.joining : upgrade ? t.upgrade : t.join;
       // 가입하는 중에도 복원은 끄지 않는다. 앱이 진행 중인 결제가 끝날 때까지 복원 요청을 무시한다(MembershipScreen).
       $("restore").disabled = !state.canPurchase;
       if (inApp && state.ready && !state.canPurchase && !member) $("purchase").textContent = t.noStore;
@@ -306,8 +323,7 @@
       receive(message) {
         if (message.type === "state") {
           state = { ...message, ready: true };
-          if (!state.products.some((p) => p.id === selected) && state.products[0]) selected = state.products[0].id;
-          render();
+                    render();
         } else if (message.type === "result") {
           // reason: purchased · restored · nothing(복원할 구독 없음) · cancelled · failed
           toast({ purchased: t.done, restored: t.restored, nothing: t.nothing, cancelled: t.cancelled }[message.reason] ?? t.failed);
