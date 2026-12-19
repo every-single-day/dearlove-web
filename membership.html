@@ -265,11 +265,13 @@
         $("statusLine").textContent = state.mine ? line : `${t.byPartner} ${fill(t.until, { date })}`;
       }
       // max는 새 앱(tiers)에서, 스토어에 상품이 등록됐을 때만 보인다.
-      const showMax = !!state.tiers && state.products.some((p) => MAX_PRODUCTS.includes(p.id));
-      const upgrade = member && showMax && state.canUpgrade;
+      const sellMax = !!state.tiers && state.products.some((p) => MAX_PRODUCTS.includes(p.id));
+      // 비교표는 브라우저와 새 앱에서 늘 보이고, 가입 버튼은 팔 수 있을 때만. 옛 앱에는 둘 다 안 보인다.
+      const showMax = !inApp || !!state.tiers;
+      const upgrade = member && sellMax && state.canUpgrade;
       document.querySelectorAll(".max").forEach((el) => { el.hidden = !showMax; });
       $("proHead").textContent = showMax ? "PRO" : t.membership;
-      const ids = upgrade ? MAX_PRODUCTS : showMax ? [...MAX_PRODUCTS, ...PRODUCTS] : PRODUCTS;
+      const ids = upgrade ? MAX_PRODUCTS : sellMax ? [...MAX_PRODUCTS, ...PRODUCTS] : PRODUCTS;
       const offered = (id) => state.products.some((p) => p.id === id);
       if (!ids.includes(selected) || !offered(selected)) selected = ids.find(offered) ?? ids[0];
       // 가입 중이면 가입 영역 대신 구독 관리(내가 가입했을 때만, 상대 것은 상대 기기에서 관리).
@@ -288,7 +290,7 @@
         btn.setAttribute("aria-checked", String(selected === id));
         btn.disabled = !product;
         btn.innerHTML = `<span class="dot"></span><span class="name"></span><span class="price"></span>`;
-        const tier = showMax ? (MAX_PRODUCTS.includes(id) ? "MAX · " : "PRO · ") : "";
+        const tier = sellMax ? (MAX_PRODUCTS.includes(id) ? "MAX · " : "PRO · ") : "";
         btn.querySelector(".name").textContent = tier + (yearly ? t.yearly : t.monthly);
         if (yearly) { const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = t.best; btn.querySelector(".name").append(tag); }
         btn.querySelector(".price").textContent = product ? `${product.price} ${yearly ? t.perYear : t.perMonth}` : "—";
