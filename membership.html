@@ -99,10 +99,11 @@
       <tbody>
         <tr><td data-t="photos"></td><td class="v" id="freePhotos"></td><td class="v plus" id="plusPhotos"></td><td class="v plus max" id="maxPhotos" hidden></td></tr>
         <tr><td data-t="videos"></td><td class="v" id="freeVideos"></td><td class="v plus" id="plusVideos"></td><td class="v plus max" id="maxVideos" hidden></td></tr>
-        <tr><td data-t="upDaily"></td><td class="v" id="freeDaily"></td><td class="v plus" id="proDaily"></td><td class="v plus max" data-t="unlimited" hidden></td></tr>
-        <tr><td data-t="upMonthly"></td><td class="v" id="freeMonthly"></td><td class="v plus" id="proMonthly"></td><td class="v plus max" data-t="unlimited" hidden></td></tr>
+        <tr><td data-t="upDaily"></td><td class="v" id="freeDaily"></td><td class="v plus" id="proDaily"></td><td class="v plus max" id="maxDaily" hidden></td></tr>
+        <tr><td data-t="upMonthly"></td><td class="v" id="freeMonthly"></td><td class="v plus" id="proMonthly"></td><td class="v plus max" id="maxMonthly" hidden></td></tr>
         <tr><td data-t="photoSize"></td><td class="v">10MB</td><td class="v plus">15MB</td><td class="v plus max" hidden>20MB</td></tr>
         <tr><td data-t="videoSize"></td><td class="v">100MB</td><td class="v plus">200MB</td><td class="v plus max" hidden>300MB</td></tr>
+        <tr><td data-t="books"></td><td class="v" id="freeBooks"></td><td class="v plus" id="proBooks"></td><td class="v plus max" id="maxBooks" hidden></td></tr>
         <tr><td data-t="both"></td><td class="v">—</td><td class="v plus">✓</td><td class="v plus max" hidden>✓</td></tr>
       </tbody>
     </table>
@@ -123,7 +124,7 @@
 
   <script>
     // 앱 RecordRules와 같은 한도. 혜택을 바꾸면 앱·서버(records 트리거)·이 표를 함께 바꾼다.
-    const LIMITS = { freePhotos: 3, plusPhotos: 30, freeVideos: 1, plusVideos: 5, maxPhotos: 100, maxVideos: 10, proDayPhotos: 30, proDayVideos: 5, proMonthPhotos: 300, proMonthVideos: 50, dayPhotos: 3, dayVideos: 1, monthPhotos: 30, monthVideos: 10 };
+    const LIMITS = { freePhotos: 3, plusPhotos: 30, freeVideos: 1, plusVideos: 5, maxPhotos: 100, maxVideos: 10, proDayPhotos: 30, proDayVideos: 5, proMonthPhotos: 300, proMonthVideos: 50, dayPhotos: 3, dayVideos: 1, monthPhotos: 30, monthVideos: 10, maxDayPhotos: 100, maxDayVideos: 10, maxMonthPhotos: 1000, maxMonthVideos: 100, freeBooks: 3, proBooks: 10, maxBooks: 20 };
     const PRODUCTS = ["dearlove.membership.yearly", "dearlove.membership.monthly"];
     const MAX_PRODUCTS = ["dearlove.max.yearly", "dearlove.max.monthly"];
 
@@ -131,9 +132,9 @@
     const T = {
       ko: {
         upDaily: "하루 올리기", upMonthly: "한 달 올리기", photoSize: "사진 파일 크기", videoSize: "동영상 파일 크기", unlimited: "제한 없음", pv: "사진 {p} · 동영상 {v}",
-        title: "디어러브 멤버십", lead: "한 사람이 가입하면 커플 우표첩의 두 사람이 함께 써요.",
+        title: "디어러브 멤버십", bookN: "{n}개", lead: "가입한 사람이 있는 우표첩은 멤버 모두가 함께 써요. 하루·한 달 올리기는 우표첩마다 세요.",
         active: "멤버십 가입 중", benefits: "멤버십 혜택", free: "무료", membership: "멤버십",
-        photos: "추억 하나의 사진", videos: "추억 하나의 동영상", both: "커플 두 사람 모두",
+        photos: "추억 하나의 사진", videos: "추억 하나의 동영상", books: "만들 수 있는 우표첩", both: "우표첩 멤버 모두",
         photoN: "{n}장", videoN: "{n}개",
         choose: "기간 고르기", yearly: "1년", monthly: "1개월", best: "추천", perYear: "/ 년", perMonth: "/ 월",
         join: "멤버십 가입하기", upgrade: "MAX로 업그레이드", joining: "가입하는 중…", manage: "구독 관리", restore: "구매 복원",
@@ -148,9 +149,9 @@
       },
       en: {
         upDaily: "Uploads per day", upMonthly: "Uploads per month", photoSize: "Photo file size", videoSize: "Video file size", unlimited: "No limit", pv: "Photos {p} · Videos {v}",
-        title: "DearLove Membership", lead: "One person joins, and both of you in your couple stamp book get it.",
+        title: "DearLove Membership", bookN: "{n}", lead: "Every stamp book with a member gets the benefits for everyone in it. Uploads are counted per stamp book.",
         active: "Membership active", benefits: "What you get", free: "Free", membership: "Membership",
-        photos: "Photos per memory", videos: "Videos per memory", both: "Both of you as a couple",
+        photos: "Photos per memory", videos: "Videos per memory", books: "Stamp books you can create", both: "Everyone in the stamp book",
         photoN: "{n}", videoN: "{n}",
         choose: "Choose a plan", yearly: "1 year", monthly: "1 month", best: "Best value", perYear: "/ year", perMonth: "/ month",
         join: "Join Membership", upgrade: "Upgrade to MAX", joining: "Joining…", manage: "Manage subscription", restore: "Restore purchases",
@@ -165,9 +166,9 @@
       },
       ja: {
         upDaily: "1日のアップロード", upMonthly: "1か月のアップロード", photoSize: "写真のファイルサイズ", videoSize: "動画のファイルサイズ", unlimited: "上限なし", pv: "写真{p} · 動画{v}",
-        title: "DearLove メンバーシップ", lead: "ひとりが加入すると、カップルの切手帳のふたりが一緒に使えます。",
+        title: "DearLove メンバーシップ", bookN: "{n}冊", lead: "加入した人がいる切手帳は、メンバー全員が一緒に使えます。アップロードは切手帳ごとに数えます。",
         active: "メンバーシップ加入中", benefits: "メンバーシップの特典", free: "無料", membership: "メンバーシップ",
-        photos: "思い出ひとつの写真", videos: "思い出ひとつの動画", both: "カップルのふたりとも",
+        photos: "思い出ひとつの写真", videos: "思い出ひとつの動画", books: "作れる切手帳", both: "切手帳のメンバー全員",
         photoN: "{n}枚", videoN: "{n}本",
         choose: "期間を選ぶ", yearly: "1年", monthly: "1か月", best: "おすすめ", perYear: "/ 年", perMonth: "/ 月",
         join: "メンバーシップに加入", upgrade: "MAXにアップグレード", joining: "加入中…", manage: "サブスクリプションの管理", restore: "購入を復元",
@@ -182,9 +183,9 @@
       },
       "zh-CN": {
         upDaily: "每天上传", upMonthly: "每月上传", photoSize: "照片文件大小", videoSize: "视频文件大小", unlimited: "不限", pv: "照片 {p} · 视频 {v}",
-        title: "DearLove 会员", lead: "一个人开通，情侣集邮册里的两个人都能用。",
+        title: "DearLove 会员", bookN: "{n}本", lead: "有会员的集邮册，成员都能一起使用。上传数量按集邮册计算。",
         active: "会员已开通", benefits: "会员权益", free: "免费", membership: "会员",
-        photos: "每条回忆的照片", videos: "每条回忆的视频", both: "情侣两人共享",
+        photos: "每条回忆的照片", videos: "每条回忆的视频", books: "可创建的集邮册", both: "集邮册的所有成员",
         photoN: "{n} 张", videoN: "{n} 个",
         choose: "选择期限", yearly: "1 年", monthly: "1 个月", best: "推荐", perYear: "/ 年", perMonth: "/ 月",
         join: "开通会员", upgrade: "升级到 MAX", joining: "正在开通…", manage: "管理订阅", restore: "恢复购买",
@@ -230,6 +231,11 @@
     $("maxVideos").textContent = fill(t.videoN, { n: LIMITS.maxVideos });
     $("proDaily").textContent = fill(t.pv, { p: LIMITS.proDayPhotos, v: LIMITS.proDayVideos }).replace(" · ", "\n");
     $("proMonthly").textContent = fill(t.pv, { p: LIMITS.proMonthPhotos, v: LIMITS.proMonthVideos }).replace(" · ", "\n");
+    $("maxDaily").textContent = fill(t.pv, { p: LIMITS.maxDayPhotos, v: LIMITS.maxDayVideos }).replace(" · ", "\n");
+    $("maxMonthly").textContent = fill(t.pv, { p: LIMITS.maxMonthPhotos, v: LIMITS.maxMonthVideos }).replace(" · ", "\n");
+    $("freeBooks").textContent = fill(t.bookN, { n: LIMITS.freeBooks });
+    $("proBooks").textContent = fill(t.bookN, { n: LIMITS.proBooks });
+    $("maxBooks").textContent = fill(t.bookN, { n: LIMITS.maxBooks });
     $("freeDaily").textContent = fill(t.pv, { p: LIMITS.dayPhotos, v: LIMITS.dayVideos }).replace(" · ", "\n");
     $("freeMonthly").textContent = fill(t.pv, { p: LIMITS.monthPhotos, v: LIMITS.monthVideos }).replace(" · ", "\n");
     $("fine").innerHTML = "";
